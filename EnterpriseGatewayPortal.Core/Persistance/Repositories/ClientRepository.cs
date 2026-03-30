@@ -174,7 +174,7 @@ namespace EnterpriseGatewayPortal.Core.Persistance.Repositories
             try
             {
                 return await Context.Clients
-                    .Where(x => x.Status != statusDeleted && x.ApplicationName.Contains(request) && x.ClientId != DTInternalConstants.DTPortalClientId)
+                    .Where(x => x.Status != statusDeleted && x.ApplicationName.Contains(request))
                     .Select(x => x.ApplicationName ?? "")
                     .ToArrayAsync();
             }

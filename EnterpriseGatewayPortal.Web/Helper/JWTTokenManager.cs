@@ -20,8 +20,6 @@ namespace EnterpriseGatewayPortal.Web.Helper
                 byte[] privateKeyRaw;
                 var privateKeyPem = System.IO.File.ReadAllText(@"privatekey.pem");
 
-                privateKeyPem = privateKeyPem.Replace("-----BEGIN PRIVATE KEY-----", "");
-                privateKeyPem = privateKeyPem.Replace("-----END PRIVATE KEY-----", "");
                 privateKeyRaw = Convert.FromBase64String(privateKeyPem);
 
                 RSACryptoServiceProvider provider = new RSACryptoServiceProvider(2048);

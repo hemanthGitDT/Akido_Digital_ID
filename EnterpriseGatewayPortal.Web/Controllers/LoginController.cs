@@ -6,6 +6,7 @@ using EnterpriseGatewayPortal.Web.Constants;
 using EnterpriseGatewayPortal.Web.Enums;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PartyPollingBoothPortal.Core.DTOs;
 using System.Net.NetworkInformation;
@@ -13,6 +14,7 @@ using System.Security.Claims;
 
 namespace EnterpriseGatewayPortal.Web.Controllers
 {
+    [Authorize]
     public class LoginController : BaseController
     {
         private readonly IRoleManagementService _roleActivityService;
@@ -43,6 +45,7 @@ namespace EnterpriseGatewayPortal.Web.Controllers
             _localClientService = localClientService;
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
 
@@ -106,6 +109,7 @@ namespace EnterpriseGatewayPortal.Web.Controllers
             return View();
         }
 
+        [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index1(LoginModel loginModel)
@@ -338,6 +342,7 @@ namespace EnterpriseGatewayPortal.Web.Controllers
             return RedirectToAction("Index", "Dashboard");
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> CheckPassword(LoginModel loginModel)
         {
             if (!ModelState.IsValid)
@@ -368,6 +373,7 @@ namespace EnterpriseGatewayPortal.Web.Controllers
             return Ok(response);
         }
 
+        [AllowAnonymous]
         public IActionResult Index3(string Status, int Id)
         {
             if (!ModelState.IsValid)

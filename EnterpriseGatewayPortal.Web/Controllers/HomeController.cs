@@ -35,21 +35,7 @@ namespace EnterpriseGatewayPortal.Web.Controllers
             return Json(new { redirectUrl = Url.Action("Index", "Dashboard") });
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult SetTheme(string data)
-        {
-            var cookie = new CookieOptions
-            {
-                Expires = DateTimeOffset.UtcNow.AddYears(1),
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Lax,
-            };
-
-            Response.Cookies.Append("theme", data, cookie);
-            return Ok();
-        }
+        
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

@@ -4,11 +4,13 @@ using EnterpriseGatewayPortal.Web.Constants;
 using EnterpriseGatewayPortal.Web.Enums;
 using EnterpriseGatewayPortal.Web.ViewModel;
 using EnterpriseGatewayPortal.Web.ViewModel.VerifyWalletCredential;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
 namespace EnterpriseGatewayPortal.Web.Controllers
 {
+    [Authorize]
     public class WalletVerificationSubscriptionRequestController : BaseController
     {
         private readonly IWalletService _walletService;

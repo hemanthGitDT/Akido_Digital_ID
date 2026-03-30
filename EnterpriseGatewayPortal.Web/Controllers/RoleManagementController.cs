@@ -4,11 +4,13 @@ using EnterpriseGatewayPortal.Core.Domain.Services.Communication;
 using EnterpriseGatewayPortal.Web.Attribute;
 using EnterpriseGatewayPortal.Web.Models;
 using EnterpriseGatewayPortal.Web.ViewModel.RoleManagement;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
 namespace EnterpriseGatewayPortal.Web.Controllers
 {
+    [Authorize]
     [ServiceFilter(typeof(SessionValidationAttribute))]
     public class RoleManagementController : BaseController
     {
