@@ -1,0 +1,624 @@
+﻿@using EnterpriseGatewayPortal.Web.Models
+@model EnterpriseGatewayPortal.Web.ViewModel.BusinessUser.BusinessUserEditViewModel
+@inject IHttpContextAccessor httpContextAccessor
+@{
+    ViewData["Title"] = "Edit";
+}
+@{
+    await Html.RenderPartialAsync("_AlertBox");
+}
+@Html.AntiForgeryToken();
+@{
+    ViewBag.Breadcrumb = new List<BreadCrumbModel>
+    {
+        new BreadCrumbModel { Title = "Business - Business Users",Url = Url.Action("List","BussinessUser"), IconKey = "business-users"},
+        new BreadCrumbModel { Title = "Edit User" , Url = "", IconKey = "edit"}
+    };
+}
+
+
+<style>
+
+    .classshide {
+        display: none !important;
+    }
+    /*-------- CheckBox css---------------------------- */
+    .checkbox-primary {
+        display: inline-flex !important;
+        align-items: center; /* Align vertically center */
+        gap: 16px; /* Item spacing = 16px */
+        cursor: pointer;
+        position: relative;
+        color: #232528;
+        margin-top: 0.5rem;
+    }
+
+    /* Checkbox itself */
+    .custom-check-box2 {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        width: 20px;
+        height: 20px;
+        border: 1px solid #CBA344;
+        border-radius: 4px;
+        background-color: #fff;
+        cursor: pointer;
+        position: relative;
+        z-index: 2;
+        transition: background-color 0.2s, border-color 0.2s;
+    }
+
+        /* Checkmark style */
+        .custom-check-box2:checked {
+            background-color: #CBA344;
+            border-color: #92722A;
+        }
+
+            .custom-check-box2:checked::after {
+                content: "✔";
+                color: white;
+                font-size: 14px;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -55%);
+            }
+
+    /* Hover effect (circle background) */
+    .checkbox-primary::before {
+        content: "";
+        position: absolute;
+        left: -7px;
+        top: -9px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: transparent;
+        z-index: 1;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+    .checkbox-primary:hover::before {
+        background-color: #F9F7ED;
+    }
+
+    .checkbox-primary input[type="checkbox"]:checked {
+        background-color: #CBA344;
+        border-color: #CBA344;
+    }
+    /*---------------------------------------------------------*/
+
+    /* ------- mobileNumber css ------------------------- */
+    .styled-input-group {
+        display: flex;
+        align-items: center;
+        border: 1px solid #E2E8F0 !IMPORTANT;
+        border-radius: 8px;
+        padding: 6px 10px;
+        background-color: #fff;
+        height: 40px;
+    }
+
+    .country-code-dropdown {
+        appearance: none;
+        border: none;
+        margin-left:-4px;
+        background: transparent;
+        color: #CBA344;
+        font-weight: 500;
+        font-size: 14px;
+        padding-right: 34px;
+        margin-right: 0;
+        position: relative;
+        z-index: 2;
+        background-image: url('@Url.Content("~/assets/images/imgDropDownBrown.png")');
+        background-repeat: no-repeat;
+        background-size: 18px 18px; /* ↓ decreased size */
+        background-position: right 8px center; /* keeps it aligned nicely */
+    }
+
+        .country-code-dropdown:focus {
+            outline: none;
+        }
+
+    .mobile-input {
+        border: none;
+        flex: 1;
+        font-size: 16px;
+        color: #3E4046 !important;
+        padding: 4px 0;
+        background-color: transparent;
+    }
+
+        .mobile-input::placeholder {
+            color: #999;
+        }
+
+        .mobile-input:focus {
+            outline: none;
+        }
+
+    .country-code-dropdown::-ms-expand {
+        display: none;
+    }
+
+    .country-code-dropdown::after {
+        content: "\F282";
+        position: absolute;
+        right: 10px;
+        width: 12px;
+        height: 12px;
+        background-image: url('@Url.Content("~/assets/images/imgDropDownBrown.png")');
+        background-size: 12px 12px;
+        background-repeat: no-repeat;
+        background-size: contain;
+        pointer-events: none;
+    }
+
+    .country-code-dropdown::before {
+        margin-left: 3px;
+    }
+
+    option {
+        color: rgba(0, 0, 0, 0.87);
+    }
+    /*------ dropzone image css ---------------*/
+    .dropzone {
+        border: 1px dashed #CBA344;
+        border-radius: 5px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        margin-bottom: 23px;
+        height: 135px;
+    }
+
+        .dropzone p {
+            margin: 0;
+            padding: 5px 0;
+            color: #444;
+        }
+
+</style>
+<div class="classshide">
+    <div id='viewer'></div>
+</div>
+<span class="form-label sub-label">Edit Business User</span>
+<div class="row" id="spacingCss">
+    <div class="col-md-12 plr">
+        <div class="card-custom">
+            <div class="card-body" style="padding:15px !important;">
+                <form asp-action="UpdateBusinessUser" asp-controller="BussinessUser" id="businessUserForm" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <!-- LEFT COLUMN -->
+                        <div class="col-md-6">
+                            <input asp-for="orgContactsEmailId" class="form-control" hidden />
+                            <div class="form-group">
+                                <label asp-for="EmployeeEmail" class="col-form-label">Employee Email</label>
+                                <input asp-for="EmployeeEmail" class="form-control"  readonly />
+                                <span asp-validation-for="EmployeeEmail" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="NationalIdNumber" class="col-form-label">National Id Number</label>
+                                <input asp-for="NationalIdNumber" class="form-control"  />
+                                <span asp-validation-for="NationalIdNumber" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="Designation" class="col-form-label">Designation</label>
+                                <input asp-for="Designation" class="form-control"  />
+                                <span asp-validation-for="Designation" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="Status" class="col-form-label">Status</label>
+                                <input asp-for="Status" class="form-control"  readonly />
+                                <span asp-validation-for="Status" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT COLUMN -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="UgpassEmail" class="col-form-label">UAEID Email</label>
+                                <input asp-for="UgpassEmail" class="form-control"  />
+                                <span asp-validation-for="UgpassEmail" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="PassportNumber" class="col-form-label">Passport Number</label>
+                                <input asp-for="PassportNumber" class="form-control"  maxlength="12" />
+                                <span asp-validation-for="PassportNumber" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="MobileNumber" class="col-form-label">Mobile Number</label>
+                                <input asp-for="MobileNumber" class="form-control" style="border:1px solid #C3C6CB;"  pattern="\d{15}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+                                <span asp-validation-for="MobileNumber" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="padding-right: 10px">
+                        <div style="float: left;margin-top: 37px;padding-left: 22px;">
+                            <b>NOTE: </b>(*) Mark fields are mandatory.
+                        </div>
+                    <div class="d-flex justify-content-end" style="padding-top: 31px;">
+                        <a type="button" asp-action="List" class="btn btn-other">
+                            Cancel
+                        </a>
+                       
+                        &nbsp;&nbsp;
+                        <a href="#" class="btn btn-other" id="deleteButton" data-url="@Url.Action("Delete", "BussinessUser", new { Email = Model.EmployeeEmail, Id = Model.orgContactsEmailId })">
+                            Remove
+                        </a>
+                        &nbsp;&nbsp;
+                        
+                        <button type="button" class="btn btn-primary uaeid-primary" id="submitBtn">Update</button>
+                    </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+<script>
+    $(document).ready(function () {
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        $("#BusinessModule > a")
+            .attr("aria-expanded", "true")
+            .addClass("active");
+
+        $("#BusinessModule")
+            .addClass("submenu-active show");
+
+        $("#BusinessModule .submenu")
+            .addClass("show");
+
+        $('#Business-Users').addClass('active');
+
+        $('#homeMenu').addClass('breadcrumb-item').append('Business Users > Edit');
+        $('#mainMenu').removeClass('breadcrumb-item');
+        $('#subMenu').removeClass('breadcrumb-item');
+            const parentNavItem = document.querySelector(`[data-section="Business"] .nav-link`);
+    if (parentNavItem) {
+        parentNavItem.classList.add("active");
+    }
+        document.getElementById("navigationNetworkOverlay").style.display = "none";
+        $('#networkOverlay').hide();
+
+        var signaturePhoto = @Html.Raw(Json.Serialize(ViewBag.SignaturePhoto));
+        var initialImage = @Html.Raw(Json.Serialize(ViewBag.InitialImage));
+        if (signaturePhoto) {
+             const imgElement = document.getElementById("imagePreview2");
+            imgElement.src = "data:image/png;base64," + signaturePhoto;
+
+             // Hide the SVG icon and show the uploaded image
+            document.getElementById("uploadIconWrapper2").style.display = "none";
+            document.getElementById("imagePreviewWrapper2").style.display = "block";
+           // $('#uploadedFileName_Signature').text(file.name);
+            $('#imagePreviewWrapper2').css('margin-top', '0');
+            $("#BusinessUser_Signature").val(signaturePhoto);
+        }
+        if (initialImage) {
+             const imgElement = document.getElementById("imagePreview");
+            imgElement.src = "data:image/png;base64," + initialImage;
+            // Hide the SVG icon and show the uploaded image
+            document.getElementById("uploadIconWrapper").style.display = "none";
+            document.getElementById("imagePreviewWrapper").style.display = "block";
+            //$('#uploadedFileName_Initial').text(file.name);
+            $('#imagePreviewWrapper').css('margin-top', '0');
+            $("#BusinessUser_InitialImage").val(initialImage);
+        }
+
+
+    });
+
+      function fileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const imgElement = document.getElementById("imagePreview");
+            imgElement.src = e.target.result;
+
+            // Hide the SVG icon and show the uploaded image
+            document.getElementById("uploadIconWrapper").style.display = "none";
+            document.getElementById("imagePreviewWrapper").style.display = "block";
+            $('#uploadedFileName_Initial').text(file.name);
+            $('#imagePreviewWrapper').css('margin-top', '0');
+        };
+
+        reader.onloadend = function () {
+            var base64String = reader.result.split(',')[1]; // Extract base64 string from data URL
+            $("#BusinessUser_InitialImage").val(base64String);
+        }
+        reader.readAsDataURL(file);
+    }
+      function open_file() {
+            document.getElementById('InitialImage').click();
+      }
+
+    function fileSelect2(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const imgElement = document.getElementById("imagePreview2");
+            imgElement.src = e.target.result;
+
+            // Hide the SVG icon and show the uploaded image
+            document.getElementById("uploadIconWrapper2").style.display = "none";
+            document.getElementById("imagePreviewWrapper2").style.display = "block";
+            $('#uploadedFileName_Signature').text(file.name);
+            $('#imagePreviewWrapper2').css('margin-top', '0');
+        };
+            reader.onloadend = function () {
+                var base64String = reader.result.split(',')[1]; 
+                $("#BusinessUser_Signature").val(base64String);
+            }
+        reader.readAsDataURL(file);
+
+
+    }
+      function open_file2() {
+            document.getElementById('SignaturePhoto').click();
+        }
+
+    document.getElementById("submitBtn").addEventListener("click", function(event) {
+
+        var ugpassEmail = $('#UgpassEmail').val();
+        var orgContactsEmailId = $("#orgContactsEmailId").val();
+        var nationalIdNumber = $('#NationalIdNumber').val();
+        var passportNumber = $('#PassportNumber').val();
+        var employeeEmail = $('#EmployeeEmail').val();
+        var signaturePhoto = $('#BusinessUser_Signature').val();
+        var initialImage = $('#BusinessUser_InitialImage').val();
+        var mobileNumber = $('#MobileNumber').val();
+        var designation = $('#Designation').val();
+        var eSealSignatory = $('#ESealSignatory').prop('checked');
+        var eSealPreparatory = $('#ESealPrepatory').prop('checked');
+        var bulksign = $('#Bulksign').prop('checked');
+        var delegate = $('#Delegate').prop('checked');
+        var digitalForm = $('#DigitalForm').prop('checked');
+       // var lsaPrivilage = $('#LsaPrivilege').prop('checked');
+       var status = $('#Status').val();
+
+       var form = $("#businessUserForm");
+        var url = form.attr("action");
+        let ninRegex = /^[A-Z0-9]{1,14}$/;
+        let passportRegex = /^[A-Z0-9]{1,12}$/;
+
+        let validData = true;
+
+          if (ugpassEmail != "" && !isValidEmail(ugpassEmail)) {
+            $('#UgpassEmail').siblings(".text-danger").text("Please enter a valid UAEID email address.");
+            validData = false;
+        } else {
+            $('#UgpassEmail').siblings(".text-danger").text(""); // Clear the validation message if no error
+        }
+
+         if (nationalIdNumber != "" && !ninRegex.test(nationalIdNumber)) {
+            $('#NationalIdNumber').siblings(".text-danger").text("Please enter a valid NIN number accepts A-Z(capital)&0-9 and max length is 14.");
+            validData = false;
+
+        }
+        else{
+            $('#NationalIdNumber').siblings(".text-danger").text("");
+        }
+
+        if (passportNumber != "" && !passportRegex.test(passportNumber)) {
+            $('#PassportNumber').siblings(".text-danger").text("Please enter a valid passport number accepts A-Z(capital)&0-12 and max length is 12.");
+            validData = false;
+
+        }
+        else{
+            $('#PassportNumber').siblings(".text-danger").text("");
+        }
+
+        if (mobileNumber != "") {
+            var newNumber = ValidateNumber(mobileNumber);
+            if (newNumber == null) {
+                $('#MobileNumber').siblings(".text-danger").text("Invalid Mobile number");
+                return false;
+            }
+            //mobileNumber = newNumber;
+           $("#MobileNumber").val(newNumber);
+
+        }
+
+         // Create the businessUser object with the validated values
+          var formData = new FormData();
+    formData.append("UgpassEmail", ugpassEmail);
+    if(nationalIdNumber) formData.append("NationalIdNumber", nationalIdNumber);
+    if(passportNumber) formData.append("PassportNumber", passportNumber);
+    formData.append("EmployeeEmail", employeeEmail);
+    // formData.append("SignaturePhoto", signaturePhoto??"");
+    // formData.append("InitialImage", initialImage??"");
+    formData.append("MobileNumber", mobileNumber);
+    formData.append("Designation", designation);
+    formData.append("Status",status);
+    // formData.append("ESealSignatory", eSealSignatory?true:false);
+    // formData.append("ESealPrepatory", eSealPreparatory?true:false);
+    // formData.append("Bulksign", bulksign?true:false);
+    // formData.append("Delegate", delegate?true:false);
+    // formData.append("DigitalForm", digitalForm?true:false);
+    formData.append("orgContactsEmailId", orgContactsEmailId);
+
+
+      $.ajax({
+          type: "POST",
+          headers: {
+              'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+          },
+        url: url,
+        data: formData,
+        cache: false,
+        contentType: false,
+        processData: false,
+        beforeSend: function () {
+            $('#overlay').show();
+        },
+        complete: function () {
+            $('#overlay').hide();
+        },
+        success: function (data) {
+            if (data.status === "Success") {
+                Swal.fire({
+                icon: 'success',
+                    title: "Success",
+                    text: data.message
+                }).then((result) => {
+                if (result.isConfirmed) {
+                        window.location.href = '@Url.Action("List", "BussinessUser")';
+                    }
+                });
+            } else if (data.status === "Failed") {
+                Swal.fire({
+                icon: 'error',
+                    title: "Error",
+                    text: data.message
+                });
+            }
+        },
+        error: ajaxErrorHandler
+      });
+    });
+
+
+    function isValidEmail(email) {
+        // Regular expression for basic email validation
+        var emailRegex = /^([\w-\.]+)@@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+        return emailRegex.test(email);
+    }
+
+     function ValidateNumber(MobNumber) {
+
+                if (MobNumber.startsWith("+256")) {
+                    if (MobNumber.length != 13) {
+                        return null;
+                    }
+                } else if (MobNumber.startsWith("256")) {
+                    if (MobNumber.length != 12) {
+                        return null;
+                    }
+                    MobNumber = "+" + MobNumber;
+
+                } else if (MobNumber.startsWith("+91")) {
+                    if (MobNumber.length != 13) {
+                        return null;
+                    }
+                }
+                else if (MobNumber.startsWith("91")) {
+                    if (MobNumber.length != 12) {
+                        return null;
+                    }
+                    MobNumber = "+" + MobNumber;
+                }
+                else if (MobNumber.startsWith("0")) {
+                    if (MobNumber.length == 10) {
+                        MobNumber = MobNumber.replace("0", "+256");
+                    }
+                    else if (MobNumber.length == 11) {
+                        MobNumber = MobNumber.replace("0", "+91");
+                    } else {
+                        return null;
+                    }
+                }
+                else if (MobNumber.length == 9) {
+                    MobNumber = "+256" + MobNumber;
+                }
+
+                else if (MobNumber.length == 10) {
+                    MobNumber = "+91" + MobNumber;
+                }
+                else {
+                      return Swal.fire({ icon: 'error', title: "mobile number", text: "Check your mobile number " });
+                }
+
+                return MobNumber
+            }
+
+    function FileToBase64(element) {
+        var file = element.files[0];
+
+        var maxSizeKB = 20;
+        var maxSize = maxSizeKB * 1024;
+        if (file.size > maxSize) {
+            Swal.fire({ icon: 'error', title: "Max size exceeded", text: "File must be less than 20 Kb" });
+            element.value = ""; // Clear the input field
+            return; // Stop further processing
+        }
+
+        var reader = new FileReader();
+
+        reader.onloadend = function () {
+            var base64String = reader.result.split(',')[1]; // Extract base64 string from data URL
+            $("#BusinessUser_Signature").val(base64String);
+        }
+
+        if (file) {
+            reader.readAsDataURL(file);
+        } else {
+            // If no file is selected, use the existing data
+            var existingSignature = $("#BusinessUser_ExistingSignature").val();
+            $("#BusinessUser_Signature").val(existingSignature);
+        }
+    }
+
+    function FileToBase64Initial(element) {
+        var file = element.files[0];
+
+        var maxSizeKB = 20;
+        var maxSize = maxSizeKB * 1024;
+        if (file.size > maxSize) {
+        Swal.fire({ icon: 'error', title: "Max size exceeded", text: "File must be less than 20 Kb" });
+        element.value = ""; // Clear the input field
+        return; // Stop further processing
+    }
+
+        var reader = new FileReader();
+
+        reader.onloadend = function () {
+            var base64String = reader.result.split(',')[1]; // Extract base64 string from data URL
+            $("#BusinessUser_InitialImage").val(base64String);
+        }
+
+        if (file) {
+            reader.readAsDataURL(file);
+        } else {
+            // If no file is selected, use the existing data
+            var existingSignature = $("#BusinessUser_ExistingInitialImage").val();
+            $("#BusinessUser_InitialImage").val(existingSignature);
+        }
+    }
+
+    document.getElementById('deleteButton').addEventListener('click', function (event) {
+        event.preventDefault();
+
+        var deleteUrl = this.getAttribute('data-url');
+        Swal.fire({
+            icon: 'info',
+            title: "Remove Business user",
+            text: "Are you sure to remove business user?",
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            cancelButtonText: 'No'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = deleteUrl;
+            }
+        });
+
+    });
+
+</script>
+

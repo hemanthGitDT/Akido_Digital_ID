@@ -1,0 +1,419 @@
+﻿@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@inject IHttpContextAccessor httpContextAccessor
+@using EnterpriseGatewayPortal.Web.Models 
+
+@{ 
+    var theme = httpContextAccessor.HttpContext.Request.Cookies["theme"];
+
+    var presentLayout = Context.Request.Cookies["NavigationLayout"];
+
+    var adminUserExist = User.FindFirst("AdminUserExist")?.Value?.ToLower() == "true";
+    var businessUserExist = User.FindFirst("UserExist")?.Value?.ToLower() == "true";
+}
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <noscript>Please enable java script in your browser.</noscript>
+    <title>@ViewData["Title"] Enterprise Gateway</title>
+    @* <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico" asp-append-version="true" /> *@
+    <link rel="icon" type="image/x-icon" href="~/assets/UAEIDfavicon.png" asp-append-version="true" />
+    @* <link rel="icon" type="image/x-icon" href="~/assets/images/MyTrustNewPNG.png" asp-append-version="true" /> *@
+
+    <!-- Global stylesheets -->
+    <link href="~/assets/css/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    @*<link href="~/assets/css/icomoon/styles.min.css" rel="stylesheet" type="text/css" asp-append-version="true"/>*@
+    <link href="~/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/assets/appcss/customAppStyles.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/assets/appcss/appStyles.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+
+    <!--Poppins-->
+    @*<link href="~/assets/css/poppins.min.css" rel="stylesheet" type="text/css" asp-append-version="true"/>*@
+    <link href="~/lib/sweetalert/dist/sweetalert.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+
+    <!--Inter Font-->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+
+    <!-- data tables -->
+    <link href="~/assets/plugins/datatables/plugins/bootstrap/dataTables.bootstrap4.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href='~/lib/select2/dist/css/select2.min.css' rel='stylesheet' type='text/css'>
+    <link rel="stylesheet" href="~/assets/externalCss/uaeid.css" type="text/css" asp-append-version="true" />
+
+    @* <link rel="stylesheet" href="~/assets/externalCss/yellow.css" type="text/css" asp-append-version="true" />*@
+
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+    }
+
+    .app-container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    header {
+        height: 100px;
+        background-color: #fff;
+        z-index: 1050;
+        border-bottom: 1px solid #dee2e6;
+        position: fixed;
+        top: 0;
+        left: 260px;
+        right: 0;
+        transition: left 0.3s ease;
+    }
+
+        header.collapsed {
+            left: 60px;
+        }
+
+    .main-wrapper {
+        display: flex;
+        flex: 1;
+        margin-top: 100px;
+    }
+
+    #sidebar {
+        position: fixed;
+        top: 100px;
+        left: 0;
+        height: calc(100vh - 100px);
+        width: 260px;
+        background-color: #fff;
+        border-right: 1px solid #d1d5db;
+        overflow-y: auto;
+        transition: width 0.3s ease;
+        z-index: 1040;
+    }
+
+        #sidebar.collapsed {
+            width: 60px;
+        }
+
+    .main-content {
+        margin-left: 260px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        transition: margin-left 0.3s ease;
+    }
+
+        .main-content.collapsed {
+            margin-left: 60px;
+        }
+
+    .breadcrumb-wrapper {
+        padding: 10px 20px;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .content-area {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background-color: white;
+    }
+    </style>
+
+</head>
+
+<body style="background-color:white;">
+    <div id="overlay">
+        <div class="cv-spinner">
+            <span class="spinner">
+
+            </span>
+        </div>
+    </div>
+    <div id="overlay1">
+        <div class="cv-spinner">
+            <span class="spinner">
+
+            </span>
+        </div>
+    </div>
+    <div id="overlay2">
+        <div class="cv-spinner">
+            <span class="spinner">
+
+            </span>
+        </div>
+    </div>
+    <div id="overlay6">
+        <div class="cv-spinner">
+            <span class="spinner">
+            </span>
+
+        </div>
+        <div class="loadertext" id="loadingText">Please check your UAEID Mobile Application for entering pin...</div>
+    </div>
+
+    
+    <script src="~/assets/js/popper.min.js" asp-append-version="true"></script>
+    <script src="~/assets/js/dasboardCardAnimate.js" asp-append-version="true"></script>
+
+    <div id="networkOverlay" style="position: fixed; top: 0; z-index: 100000; width: 100%; height: 100%; background-color:rgba(0,0,0,0.3);">
+        <div class="cv-spinner">
+            <span class="spinner">
+
+            </span>
+        </div>
+    </div>
+    <div id="navigationNetworkOverlay" style="position: fixed; top: 0; z-index: 100000; width: 100%; height: 100%; background-color:rgba(0,0,0,0.3); display:none !important; ">
+        <div class="cv-spinner">
+            <span class="spinner">
+
+            </span>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <header id="mainHeader">
+            <partial name="_Header2" />
+        </header>
+
+        <div id="sidebar" class="nsidebar">
+            @if (adminUserExist && businessUserExist)
+            {
+                if (presentLayout == "BusinessUserLayout")
+                {
+                    <partial name="_BusinessuserNavigation" />
+                }
+                else
+                {
+                    <partial name="_AdminUserNavigation" />
+                }
+            }
+            else if (adminUserExist)
+            {
+                <partial name="_AdminUserNavigation" />
+            }
+            else if (businessUserExist)
+            {
+                <partial name="_BusinessuserNavigation" />
+            }
+            else
+            {
+                <partial name="_Navigation" />
+            }
+        </div>
+
+        <div id="mainContent" class="main-content">
+            @if (ViewBag.Breadcrumb != null)
+            {
+                <div class="breadcrumb-wrapper">
+                    <partial name="_Breadcrumb" model="ViewBag.Breadcrumb as List<BreadCrumbModel>" />
+                </div>
+            }
+
+            <div class="content-area">
+                <partial name="_Alert"/>
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+
+    @*<div id="modal-placeholder">*@
+    @await Html.PartialAsync("_ModalDialog")
+    @*</div>*@
+
+
+
+    <script src="~/assets/js/bootstrap.min.js" asp-append-version="true"></script>
+    @*<script src="~/assets/javascript/dropdown_collaspse.js" asp-append-version="true"></script>*@
+    <script src="~/assets/javascript/index.js" asp-append-version="true"></script>
+    <script src="~/lib/sweetalert/dist/sweetalert.min.js" asp-append-version="true"></script>
+    <script src='~/lib/select2/dist/js/select2.min.js' type='text/javascript'></script>
+
+    <!-- data tables -->
+    <script src="~/global_assets/js/main/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/assets/javascript/sidebar_jquery.js" asp-append-version="true"></script>
+    <script src="~/assets/plugins/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
+    <script src="~/assets/plugins/datatables/plugins/bootstrap/dataTables.bootstrap4.min.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.js" asp-append-version=true></script>
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+            $('#sidebarCollapse').on('click', function () {
+                $('#sidebar').toggleClass('active');
+            });
+
+            $('.theme-changer').on('click', "a", function () {
+                var item = $(this).attr('name');
+                $.post('@Url.Action("SetTheme", "Home")',
+                    {
+                        data: item
+                    })
+                    .done(function () {
+                        location.reload();
+                    });
+            });
+
+            $('input[type=text]:not([readonly]),input[type=url]:not([readonly]),input[type=tel]:not([readonly]),input[type=password]:not([readonly]),input[type=radio]:not([readonly]),textarea:not([readonly]),select:not([readonly]),input[type=email]:not([readonly]),input[type=number]:not([readonly])').each(function () {
+                var req = $(this).attr('data-val-required');
+                var exclude = $(this).attr('data-exclude');
+                if (undefined != req && undefined == exclude) {
+                    var label = $('label[for="' + $(this).attr('id') + '"]');
+                    var text = label.text();
+                    if (text.length > 0 && !text.includes("*")) {
+                        label.append(' <span style="color:#ff0000b3;">*</span>');
+                    }
+                }
+            });
+
+            $("input:text,form").attr("autocomplete", "off");
+
+            $(".datepicker").change(function () {
+                var errirdivId = "#" + this.id + "-error";
+                if ($(this).hasClass("input-validation-error") && $(this).val() != "") {
+                    $(this).removeClass("input-validation-error");
+                    $(errirdivId).text("");
+                    $(this).closest("span").addClass("field-validation-valid");
+                }
+            })
+        });
+
+        $(document).on('click', '#sidebar ul li', function () {
+            $('#sidebar ul li').removeClass('active');
+            $(this).addClass("active");
+        });
+
+        $(document).on('click', '#sidebar ul li ul li a', function () {
+            $('#sidebar ul li ul li a').removeClass('active');
+            $(this).addClass("active");
+        });
+
+        $("#sidebar ul li").on("click", function () {
+            $('#sidebar ul li ul li a').removeClass('active');
+        });
+
+        function ajaxErrorHandler(xhr, status, error) {
+            switch (xhr.status) {
+                case 400:
+                    Swal.fire("Error", "Cannot process your request", "error");
+                    break;
+                case 401:
+                    Swal.fire({
+                        icon: "info",
+                        title: "Session Expired",
+                        text: "Click on 'Ok' button to login again!"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = '@Url.Action("Index", "Login")';
+                        }
+                    });
+                    break;
+                case 403:
+                    Swal.fire("Forbidden", "You do not have access to this resource", "error");
+                    break;
+                case 404:
+                    Swal.fire("Not Found", "The resource you requested could not be found", "error");
+                    break;
+                case 408:
+                    Swal.fire("Timeout", "The request is timed out", "error");
+                    break;
+                case 500:
+                    Swal.fire({
+                        icon: "error",
+                        title: "Server Error",
+                        text: "Something went wrong, please try again later"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            //window.location.reload();
+                        }
+                    });
+                    break;
+                case 502:
+                    Swal.fire("Bad Gateway", "Invalid response", "error");
+                    break;
+                case 503:
+                    Swal.fire("Service Unavailable", "The Service is currently unavailable, please try after sometime", "error");
+                    break;
+                case 504:
+                    Swal.fire("Gateway Timeout", "Gateway timeout error occurred", "error");
+                    break;
+                default:
+                    const errors = ["Bad Request", "Bad Gateway", "Not Found", "Internal Server Error", "Forbidden", "Unauthorized", "Service Unavailable"];
+                    if (xhr.readyState === 0 && xhr.status === 0 && xhr.responseJSON === undefined) {
+                        if (!errors.includes(error)) {
+                            if (window.navigator.onLine) {
+                                if (error === "") {
+                                    error = "Something went wrong, please try later";
+                                }
+                                Swal.fire({
+                                    icon: "error",
+                                    title: "Error",
+                                    text: error
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        //window.location.reload();
+                                    }
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: "info",
+                                    title: "No Internet",
+                                    text: "Check your network connection!"
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        window.location.reload();
+                                    }
+                                });
+                            }
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error",
+                                text: "Something went wrong, please try later"
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    //window.location.reload();
+                                }
+                            });
+                        }
+                    }
+                    break;
+            }
+
+        }
+
+        function getblob(file, fileName) {
+            return new Promise((resolve, reject) => {
+                var reader = new FileReader();
+
+                reader.onload = function () {
+                    // No need to convert to data URL for PDF files, just create a Blob
+                    var blob = new Blob([reader.result], { type: "application/pdf" });
+
+                    // Create a new File from the Blob
+                    var newFile = new File([blob], fileName, {
+                        type: "application/pdf",
+                    });
+
+                    resolve(newFile);
+                };
+
+                reader.onerror = (error) => reject(error);
+                reader.readAsArrayBuffer(file);
+            });
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+

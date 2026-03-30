@@ -1,0 +1,309 @@
+﻿@model PaginatedList<EnterpriseGatewayPortal.Core.DTOs.AdminLogReportDTO>
+@using EnterpriseGatewayPortal.Core
+@using System
+@using EnterpriseGatewayPortal.Core.Utilities;
+@{
+    var hasData = Model != null && Model.Count() > 0;
+}
+<style>
+    .table thead th {
+        border-top: 2px solid #dee2e6 !important;
+    }
+
+    .table-wrap {
+        margin-left: 15px !important;
+        margin-right: 15px !important;
+    }
+
+    .table tr:first-child th:first-child {
+        border-top-left-radius: 0px !important;
+    }
+
+    .table tr:first-child th:last-child {
+        border-top-right-radius: 0px !important;
+    }
+
+    .table thead tr:first-child th:not([style*="display: none"]):first-of-type {
+        border-top-left-radius: 0px !important;
+    }
+</style>
+@if (Model == null || Model.Count() == 0)
+{
+    <style>
+        table {
+            height: 70% !important;
+        }
+
+        .table-hover > tbody > tr:hover > td {
+            background: none !important;
+        }
+
+        body {
+            overflow: hidden;
+        }
+
+        /* Apply 100% height to all DataTables wrappers */
+        .dataTables_wrapper {
+            height: 100% !important;
+        }
+
+            /* Apply 100% height only to the second .row inside any DataTables wrapper */
+            .dataTables_wrapper > .row:nth-of-type(2) {
+                height: 100% !important;
+            }
+
+        td:not([style*="display: none"]) {
+            border-bottom-right-radius: 12px !important;
+            border-bottom-left-radius: 12px !important;
+        }
+    </style>
+}
+<div class="col-md-12 plr mt-5">
+    <div class="card-custom">
+        <div class="card-body">
+            <div class="row p-b-20">
+                <div class="col-md-6 col-sm-6 col-6">
+                    <div class="btn-group">
+                        <h3 class="card-title" style="color:black">REPORTS</h3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-6 col-6">
+                    <form method="post" asp-action="Export">
+
+                        @if (Model!=null && Model.Count() > 0)
+                        {
+                            <div class="d-flex justify-content-end">
+                                <button class="btn btn-info uaeid-primary" id="exportAdminReportBtn" type="button">
+                                    Export&nbsp;<i class="fa fa-file-pdf-o"></i>
+                                </button>
+                            </div>
+                        }
+                    </form>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <div class="table-responsive">
+                    <table class="display product-overview mb-30 table" id="support_table5">
+                        <thead>
+                            <tr>
+                                <th>User Name</th>
+                                <th>Operation</th>
+                                <th>Activity</th>
+                                <th>Log Message</th>
+                                <th>Status</th>
+                                <th>Timestamp</th>
+                                @* <th>Integrity</th> *@
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Count() > 0)
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.UserName</td>
+                                        <td>@item.ServiceName</td>
+                                        <td>@item.ActivityName</td>
+                                        <td style="width:400px">@item.LogMessage</td>
+                                        <td>@item.LogMessageType</td>
+                                        <td style="white-space:nowrap">@(Convert.ToDateTime(item.Timestamp).ToString("dd-MM-yyyy hh:mm:ss tt"))</td>
+                                        <td hidden>@item.ModuleName</td>
+                                        <td hidden>@item.Timestamp</td>
+                                        <td hidden>@item.__v</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" style="width:200%;align-content:center;">No records found</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div>
+                @{
+                    var prevDisabled = !Model.HasPreviousPage ? "disabled" : "";
+                    var nextDisabled = !Model.HasNextPage ? "disabled" : "";
+                }
+
+                <div class="row">
+                    <div class="col-sm-12 col-md-5">
+                        <div class="dataTables_info" id="dtHorizontalVerticalExample_info" style="margin-top: 1rem;" role="status" aria-live="polite">
+                            @if (Model.Count == 0)
+                            {
+                                @:Showing 0 to 0 of 0
+                            }
+                            else
+                            {
+                                var i = 100 - (100 - (Model.PageSize * (Model.PageIndex - 1))) + 1;
+                                var j = i + Model.Count - 1;
+                                var k = Model.TotalCount;
+
+                                @:Showing @i to @j of @k
+                            }
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-7 paginationStyle">
+                        <div class="dataTables_paginate paging_simple_numbers" id="example4_paginate">
+                            <ul class="pagination">
+                                <li class="paginate_button page-item previous @prevDisabled">
+                                    <a href="#" class="page-link pagination-link"
+                                       data-page="@(Model.PageIndex - 1)">Previous</a>
+                                </li>
+                                @{
+                                    int count = -2;
+                                    while (count <= 2)
+                                    {
+                                        var index = Model.PageIndex + count;
+
+                                        if (index > 0 && index < Model.TotalPages)
+                                        {
+                                            if (index == Model.PageIndex)
+                                            {
+                                                <li class="paginate_button page-item active">
+                                                    <a href="#" class="page-link pagination-link"
+                                                        data-page="@index">@index</a>
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                <li class="paginate_button page-item">
+                                                    <a href="#" class="page-link pagination-link"
+                                                       data-page="@index">@index</a>
+                                                </li>
+                                            }
+                                        }
+                                        count++;
+                                    }
+                                }
+                                <li class="paginate_button page-item next @nextDisabled">
+                                    <a href="#" class="page-link pagination-link"
+                                       data-page="@(Model.PageIndex + 1)">Next</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#networkOverlay').hide();
+        $("#exportAdminReportBtn").click(function (e) {
+            e.preventDefault();
+            //getExportTypes();
+            //exportAdminLogData('excel');
+            //exportAdminLogData('csv');
+            exportAdminLogData('pdf');
+            var table = $("#support_table5").DataTable({
+                "bLengthChange": false,
+                "searching": true,
+                 "paging": '@hasData.ToString().ToLower()',
+                 "info": '@hasData.ToString().ToLower()',
+                 "initComplete": function () {
+                    // Move the search bar into our custom container
+                    $(".dataTables_filter").appendTo("#custom-search-container");
+                    $('.dataTables_filter input[type="search"]').attr('placeholder', 'Search');
+                    $('.dataTables_filter label').contents().filter(function () {
+                        return this.nodeType === 3;
+                    }).remove();
+
+                }
+            });
+        });
+
+        function getExportTypes() {
+            $.ajax({
+                type: 'GET',
+                url: '@Url.Action("ExportTypes", "AdminLogReports")',
+                datatype: "json",
+                beforeSend: function () {
+                    $('#overlay').show();
+                },
+                complete: function () {
+                    $('#overlay').hide();
+                },
+                success: function (data) {
+                    $('#modalDialogContentDiv').html(data);
+                    $('#modalDialogDiv').modal('show');
+                },
+                error: ajaxErrorHandler,
+                failure: function (response) {
+                    Swal.fire({ icon: 'error', title: "Error", text: "Failed to process your request" });
+                }
+            });
+        }
+
+        function exportAdminLogData(exportType) {
+            $.ajax({
+                type: "GET",
+                url: '@Url.Action("ExportAdminReports", "AdminLogReports")',
+                data: { 'exportType': exportType },
+                beforeSend: function () {
+                    $('#overlay').show();
+                },
+                complete: function () {
+                    $('#overlay').hide();
+                }
+            }).done(function (response) {
+                if (response.status == "Success") {
+                    type = 'success';
+                }
+                else {
+                    type = 'error';
+                }
+                Swal.fire({ icon: type, title: response.title, text: response.message });
+            }).fail(ajaxErrorHandler);
+        }
+
+        function saveByteArray(name, byte, exportType) {
+            var myBytes = base64ToArrayBuffer(byte);
+            var blob = new Blob([myBytes]);
+            var link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            if (exportType) {
+                let fileName = name + getFileExtension(exportType);
+                link.download = fileName;
+                link.click();
+            }
+            else {
+                Swal.fire({ icon: 'error', title: "Error", text: "Type cannot be null" });
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            var binaryString = window.atob(base64);
+            var binaryLen = binaryString.length;
+            var bytes = new Uint8Array(binaryLen);
+            for (var i = 0; i < binaryLen; i++) {
+                var ascii = binaryString.charCodeAt(i);
+                bytes[i] = ascii;
+            }
+            return bytes;
+        }
+
+        function getFileExtension(exportType) {
+            let extension;
+            switch (exportType) {
+                case 'pdf':
+                    extension = '.pdf';
+                    break;
+                case 'excel':
+                    extension = '.xlsx';
+                    break;
+                case 'csv':
+                    extension = '.csv';
+                    break;
+            }
+
+            return extension;
+        }
+    });
+</script>

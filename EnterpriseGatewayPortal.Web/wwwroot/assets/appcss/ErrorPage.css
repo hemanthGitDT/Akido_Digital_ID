@@ -1,0 +1,128 @@
+﻿/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* CSS Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #F9F7ED;
+    color: #404040;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Layout */
+.error-page-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    width: 100%;
+}
+
+/* Card Styling */
+.error-card {
+    background: #FFFFFF;
+    width: 100%;
+    max-width: 440px;
+    padding: 48px 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05), 0 4px 10px rgba(0, 0, 0, 0.02);
+    text-align: center;
+    transition: transform 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+/* Icon */
+.error-icon-wrapper {
+    margin-bottom: 24px;
+}
+
+.error-icon {
+    width: 140px;
+    height: 140px;
+    display: inline-block;
+}
+
+/* Typography */
+.error-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1F2937;
+    margin-bottom: 12px;
+}
+
+.error-description {
+    font-size: 15px;
+    font-weight: 400;
+    color: #6B7280;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+
+/* Buttons */
+.error-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(90deg, #CBA344 0%, #92722A 100%);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 32px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 6px -1px rgba(146, 114, 42, 0.2), 0 2px 4px -1px rgba(146, 114, 42, 0.1);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(146, 114, 42, 0.3), 0 4px 6px -2px rgba(146, 114, 42, 0.15);
+    background: linear-gradient(90deg, #D5AE4F 0%, #9C7A2D 100%);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .error-card {
+        padding: 36px 24px;
+    }
+
+    .error-icon {
+        width: 64px;
+        height: 64px;
+    }
+
+    .error-title {
+        font-size: 22px;
+    }
+
+    .error-description {
+        font-size: 14px;
+    }
+
+    .btn-primary {
+        padding: 12px 28px;
+        font-size: 14px;
+    }
+}

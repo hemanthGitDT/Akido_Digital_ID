@@ -1,0 +1,935 @@
+﻿@using System.Security.Claims
+@using EnterpriseGatewayPortal.Web.Models
+
+@inject IHttpContextAccessor httpContextAccessor
+
+@{
+    //var IsChekerUser = User.FindFirst("IsUserChecker").Value;
+    var id = int.Parse(User.FindFirst(ClaimTypes.UserData).Value);
+    var IDPLogin = User.FindFirst("IDPLogin").Value;
+    var adminUserExist = User.FindFirst("AdminUserExist").Value;
+    var KYCAdminExist = User.FindFirst("KYCAdminUserExist").Value;
+    var RoleId = User.FindFirst("UserRoleID").Value;
+    var businessUserExist = User.FindFirst("UserExist").Value;
+    var spoc_email = User.FindFirst("SpocEmail").Value;
+    var user_email = User.FindFirst("userEmail").Value;
+    var prePaidOrPostPaid = User.FindFirst("PrePaidOrPostPiad").Value;
+    var userRoleName = User.FindFirst("userRoleName")?.Value;
+    var DelegateUser = "";
+    var suid = "";
+    var template = "false";
+    var bulkSign = "false";
+    if (IDPLogin == "true")
+    {
+        suid = User.FindFirst("Suid").Value;
+    }
+    if (IDPLogin == "true" && businessUserExist == "true")
+    {
+        template = User.FindFirst("Template").Value;
+        bulkSign = User.FindFirst("BulkSign").Value;
+    }
+
+    var presentLayout = Context.Request.Cookies["NavigationLayout"];
+
+}
+
+@{
+    var roles = new HashSet<string>(User.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value));
+
+    bool isOrgDetails = roles.Contains("OrganizationDetails");
+    bool isOrg = roles.Contains("Organization");
+    bool isSignatureTemplates = roles.Contains("Signature Templates");
+    bool isEseal = roles.Contains("ESeal");
+    bool isBusinessUsers = roles.Contains("Business Users");
+    bool isBeneficiaries = roles.Contains("Beneficiaries");
+    bool isApplications = roles.Contains("Applications");
+
+    bool isQRCredentials = roles.Contains("QR Credentials");
+    bool isQRCreate = roles.Contains("QR Credentials Create");
+    bool isQRSubReq = roles.Contains("QR Subscribed Requests");
+
+    bool isQRVerification = roles.Contains("QR Credentials Verification");
+    bool isSubscribedQR = roles.Contains("Subscribed QR Credentials");
+
+    bool isWallet = roles.Contains("Wallet");
+    bool isCredentialIssuer = roles.Contains("credential_issuer");
+    bool isCredentialSubscriptionVerification = roles.Contains("Credential Subscription Verification");
+    bool isCredentialVerifier = roles.Contains("credential_verifier");
+
+    bool isPayments = roles.Contains("Payments");
+    bool isRateCards = roles.Contains("Rate Cards");
+    bool isPriceSlabs = roles.Contains("Price Slabs");
+    bool isPaymentHistory = roles.Contains("Payment History");
+    bool isBalanceSheets = roles.Contains("Balance Sheets");
+    bool isUsageReports = roles.Contains("Usage Reports");
+    bool isIdValidation = roles.Contains("Id Validation Service");
+    bool isKycApplication = roles.Contains("Kyc Applications");
+    bool isKycDevices = roles.Contains("Kyc Devices");
+    bool isKycMethods = roles.Contains("Kyc Methods");
+
+    bool isUsers = roles.Contains("Users");
+    bool isRoles = roles.Contains("Roles");
+    bool isAdminLogReports = roles.Contains("Admin Log Reports");
+
+    bool isDocumentSigning = roles.Contains("Document Signing");
+    bool isBulkSigning = roles.Contains("Bulk signing");
+
+
+    // var layout = "";
+
+    // if (adminUserExist == "true" && businessUserExist == "true")
+    // {
+    //     layout = "AdminLayout";
+    // }
+    // else if (KYCAdminExist == "true" && businessUserExist == "true")
+    // {
+    //     layout = "KYCAdminLayout";
+    // }
+    // else if (adminUserExist == "true" && businessUserExist == "false")
+    // {
+    //     layout = "AdminLayout";
+    // }
+    // else if (adminUserExist == "false" && businessUserExist == "true")
+    // {
+    //     layout = "BusinessUserLayout";
+    // }
+}
+
+<script>
+    Swal = Swal.mixin({
+        customClass: {
+            popup: 'custom-swal-popup',
+            title: 'custom-swal-title',
+            htmlContainer: 'custom-swal-content',
+            confirmButton: 'custom-swal-confirm-btn',
+            cancelButton: 'custom-swal-cancel-btn'
+        },
+        buttonsStyling: false
+    });
+</script>
+
+<style>
+
+    .profileDropdown {
+        box-shadow: 0px 8px 10px -6px rgba(27, 29, 33, 0.1) !important;
+        box-shadow: 0px 20px 25px -5px rgba(27, 29, 33, 0.1) !important;
+        width: 281px;
+    }
+
+    [class*=" fa-"]:not(.fa-stack) {
+        line-height: 0 !important;
+    }
+
+    .dropdown-item.active{
+        background-color:#FCFCF7 !important;
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom sticky-top aegov-header position-fixed w-100 px-3" style="box-shadow:none !important">
+    <div class="nav-bar" style="height:100%">
+        <div class="navbar-collapse hnavbar collapse" id="navbarNavDropdown" style="display:flex;flex-direction:row;justify-content:space-between;">
+            @{
+                var targetUrl = Url.Action("Index", "Dashboard");
+            }
+            <a class="navbar-brand" href="#" id="logoLink">
+                <img id="primary-image"
+                     alt="Logo"
+                     width="200"
+                     height="50"
+                     style="padding: 6px; cursor: pointer; margin-left: -10px; display: block;"
+                     src="@Url.Content("~/assets/images/UAEID_Primary.svg")" />
+            </a>
+            <div id="mainHorizontalNav">
+                
+                    <ul class="navbar-nav mobile-noview ms-auto" style="display:flex;flex-direction:row;gap:18px;padding-right:50px;">
+
+                        
+                            <!-- 1. Dashboard -->
+                            <li class="nav-item">
+                        <a class="nav-link font-size-18 @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Dashboard" ? "active" : "") nav-with-loader"
+                                   asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                            </li>
+                        <!-- 2. Organization -->
+                        @if (isOrgDetails || isOrg || isSignatureTemplates)
+                        {
+                            <li class="nav-item" data-section="organization">
+                            <a asp-controller="ESealRegistration" asp-action="GetOrganizationById" class="nav-with-loader nav-link d-flex align-items-center justify-content-between" id="orgDropdown"
+                                   aria-haspopup="true">
+                                    Organization
+                                </a>
+                            </li>
+                        }
+
+                        <!-- 3. Business & Beneficiaries -->
+                        @if (isBusinessUsers || isBeneficiaries || isApplications)
+                        {
+                            <li class="nav-item dropdown" data-section="Business">
+                                <a
+                                    class="nav-link dropdown-toggle" 
+                                    id="businessDropdown"
+                                    href="#"
+                                    role="button"
+                                    data-bs-toggle="dropdown" 
+                                    aria-expanded="false" 
+                                    aria-haspopup="true"
+                                   onkeydown="handleDropdownKey(event)">
+                                    Business
+                                    <img src="~/assets/images/down arrow.svg" alt="arrow" class="dropdown-arrow-icon ms-2" />
+                                    <img src="~/assets/images/down arrow color.svg" alt="arrow" class="dropdown-arrow-icon ms-2" />
+
+                                </a>
+                                <ul class="dropdown-menu custom-dropdown-start" aria-labelledby="businessDropdown">
+                                    @if (isBusinessUsers)
+                                    {
+                                    <li><a class="dropdown-item nav-with-loader" asp-controller="BussinessUser" asp-action="List" data-parent="Business">Business Users</a></li>
+                                    }
+                                    @if (isApplications)
+                                    {
+                                    <li><a class="dropdown-item nav-with-loader" asp-controller="Clients" asp-action="List" data-parent="Business">Business Applications</a></li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+
+                        <!-- 5. Wallet -->
+                        @if ((isWallet && isCredentialIssuer) || (isCredentialSubscriptionVerification && isCredentialVerifier))
+                        {
+                            <li class="nav-item dropdown" data-section="Wallet">
+                                <a 
+                                    class="nav-link dropdown-toggle" 
+                                    href="#" 
+                                    id="walletDropdown" 
+                                    role="button" 
+                                    data-bs-toggle="dropdown" 
+                                    aria-expanded="false" 
+                                    aria-haspopup="true"
+                                    onkeydown="handleDropdownKey(event)">
+                                    Wallet
+                                    <img src="~/assets/images/down arrow.svg" alt="arrow" class="dropdown-arrow-icon ms-2" />
+                                    <img src="~/assets/images/down arrow color.svg" alt="arrow" class="dropdown-arrow-icon ms-2" />
+
+                                </a>
+                                <ul class="dropdown-menu custom-dropdown-start" aria-labelledby="walletDropdown">
+                                    @if (isWallet && isCredentialIssuer)
+                                    {
+                                        @if (roles.Contains("Credentials"))
+                                        {
+                                        <li><a class="dropdown-item nav-with-loader" asp-controller="Wallet" asp-action="Index" data-parent="Wallet">Credentials</a></li>
+                                        }
+                                        @if (roles.Contains("Revoke User Credentials"))
+                                        {
+                                        <li><a class="dropdown-item nav-with-loader" asp-controller="Wallet" asp-action="Revoke" data-parent="Wallet">Revoke User Credentials</a></li>
+                                        }
+                                        <li><a class="dropdown-item" asp-controller="WalletVerificationSubscriptionRequest" asp-action="List" data-parent="Wallet">Subscription Requests</a></li>
+                                    }
+                                    @if (isCredentialSubscriptionVerification && isCredentialVerifier)
+                                    {
+                                        @if (isSubscribedQR)
+                                        {
+                                        <li><a class="dropdown-item nav-with-loader" asp-controller="WalletCredentialVerification" asp-action="List" data-parent="Wallet">Subscribed Credentials</a></li>
+                                        }
+                                    }
+                                </ul>
+                            </li>
+                        }
+
+                        
+                        <!-- 8. Administration -->
+                        @if (isUsers || isRoles || isAdminLogReports)
+                        {
+                            <li class="nav-item dropdown" data-section="Admin">
+                                <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" onkeydown="handleDropdownKey(event)">
+                                    Administration
+                                    <img src="~/assets/images/down arrow.svg" alt="arrow" class="dropdown-arrow-icon ms-2" />
+                                    <img src="~/assets/images/down arrow color.svg" alt="arrow" class="dropdown-arrow-icon ms-2" />
+                                </a>
+                                <ul class="dropdown-menu custom-dropdown-start" aria-labelledby="adminDropdown">
+                                    @if (isUsers)
+                                    {
+                                    <li><a class="dropdown-item nav-with-loader" asp-controller="Users" asp-action="List" data-parent="Admin">Admin Users</a></li>
+                                    }
+                                    @if (isRoles)
+                                    {
+                                    <li><a class="dropdown-item nav-with-loader" asp-controller="RoleManagement" asp-action="List" data-parent="Admin">Roles</a></li>
+                                    }
+                                    @if (isAdminLogReports)
+                                    {
+                                    <li><a class="dropdown-item nav-with-loader" asp-controller="AdminLogReports" asp-action="Reports" data-parent="Admin">Activity Reports</a></li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+
+                    </ul>
+            </div>
+            <div class="col-6" style="display:contents" id="profileSection">
+                <div class="row d-flex align-items-center" style="padding-right:20px;">
+                    <div class="dropdown">
+                    </div>
+                    
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle custom-profile-dropdown" href="#" id="navbarDropdown" role="button"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" onkeydown="handleDropdownKey(event)"
+                           style="color: rgba(57, 50, 50, 1); text-transform: capitalize; display: flex; align-items: center; gap: 6px;">
+                            <i class="fa fa-user-circle fa-2x"></i>
+
+                            <img src="~/assets/images/ProfileSideIcon.svg" alt="Profile Menu" style="width:14px; height:14px;" />
+                        </a>
+                        <!-- Here's the magic. Add the .animate and .slide-in classes to your .dropdown-menu and you're all set! -->
+                        <div class="dropdown-menu dropdown-menu-right animate slideIn profileDropdown" aria-labelledby="navbarDropdown">
+                            @{
+                                var layoutType = Context.Request.Cookies["NavigationLayout"];
+                            }
+                            <div class="d-flex align-items-center flex-row"
+                                 style="padding: 8px 12px; ">
+                                <i class="fa fa-user-circle fa-2x"></i>
+                                <div class="d-flex flex-column" style="padding-left:12px;">
+                                    <span style="font-weight: 700; font-size: 14px;line-height: 20px;"> @User.Identity.Name</span>
+                                    <span style="font-weight: 400; font-size: 12px;line-height: 16px;">@user_email</span>
+                                </div>
+                            </div>
+                            <hr class="header-hr" />
+                            @if ((adminUserExist.ToLower() == "true" || KYCAdminExist.ToLower() == "true") && layoutType != "BusinessUserLayout")
+                            {
+
+                                <a class="dropdown-item account-item" asp-controller="UserDashboard" asp-action="Profile">
+                                    <img src="~/assets/images/ProfileIcon.svg" alt="Account" class="account-icon" />
+                                    <span class="account-text">Account</span>
+                                </a>
+
+                                <a class="dropdown-item account-item" asp-controller="UserDashboard" asp-action="ChangePassword" asp-route-id="@id">
+                                    <img src="~/assets/images/ChangePassIcon.svg" alt="Change Password" class="account-icon" />
+                                    <span class="account-text">Change Password</span>
+                                </a>
+
+                               
+
+                            }
+                            
+
+
+                            @if (userRoleName == "ADMIN" || userRoleName == "BUSINESSUSER" || userRoleName == "KYCADMIN")
+                            {
+                                <a href="javascript:void(0)"
+                                   class="dropdown-item account-item layout-toggle"
+                                   id="toggleAnchor">
+                                    <img src="~/assets/images/ChangeLayoutIcon.svg" alt="Change layout" class="account-icon" />
+
+                                    <span class="account-text">
+                                        @(layoutType == "Vertical" ? "Vertical" : "Horizontal")
+                                    </span>
+                                    <label class="switch" style="margin-left:auto;" id="layout-input-label">
+                                        <input type="checkbox" id="navLayoutToggle"
+                                               @(layoutType == "Vertical" ? "checked" : "")
+                                               onchange="onLayoutSwitchChanged(event)" />
+                                        <span class="slider"></span>
+                                    </label>
+                                </a>
+                            }
+
+
+
+                            <hr class="header-hr" />
+
+                            @if (IDPLogin.ToLower() == "true")
+                            {
+                                <a class="dropdown-item account-item logout-item" asp-controller="Logout" asp-action="Index1">
+                                    <img src="~/assets/images/LogoutIcon.svg" alt="Logout" class="account-icon" />
+                                    <span class="account-text">Logout</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="dropdown-item account-item logout-item" asp-controller="Logout" asp-action="Index"
+                                   style="border-bottom-left-radius: 16px !important; border-bottom-right-radius: 16px !important;">
+                                    <img src="~/assets/images/LogoutIcon.svg" alt="Logout" class="account-icon" />
+                                    <span class="account-text logout-text">Logout</span>
+                                </a>
+                            }
+
+                        </div>
+                    </div>
+                    <img src="~/assets/images/menu-icon.svg"
+                         height="20"
+                         style="margin-right:10px; cursor:pointer;"
+                         class="side-menu"
+                         alt="menu"
+                         id="menuToggle" />
+                </div>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+@*Side Menu*@
+<div class="mobile-menu" style="padding: 16px; display:none">
+    <!-- Close button -->
+    <div class="d-flex justify-content-between flex-row">
+        <img src="~/assets/images/NewUAEIDprimaryImg.svg" alt="logo" height="35" />
+        <button onclick="ShowSideMenu()" style="border:none; background:none; font-size: 24px;cursor:pointer;">✕</button>
+    </div>
+
+    <hr class="header-hr" />
+
+    <!-- Main Navigation -->
+    @if (layoutType == "AdminLayout" || userRoleName == "ADMIN")
+    {
+        <ul class="list-unstyled side-menu transparent-scroll mt-2" style="overflow-y: auto !important;">
+            <li class="" style="display:flex;flex-direction:row;align-items:center;gap:5px;">
+                <img src="~/assets/images/Home Icon.svg" height="16" alt="home_logo" />
+                <a href="@Url.Action("Index", "Dashboard")" class="d-block py-2" onclick="showLoader()" style="font-size: 16px; font-weight: 700; color: rgb(35 37 40)">Dashboard</a>
+            </li>
+
+            <!-- Organization -->
+            @if (isOrgDetails || isOrg || isSignatureTemplates)
+            {
+                <li class="nav-item mt-2">
+                    <a href="@Url.Action("GetOrganizationById", "ESealRegistration")"
+                        class="nav-link d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse"
+                       onkeydown="handleDropdownKey(event)"
+                       role="button"
+                       aria-expanded="false"
+                       aria-controls="organizationMenu">
+                        <span style="font-size:16px;font-weight:700">Organization</span>
+                        <img src="~/assets/images/down arrow.svg" height="20" alt="down_arrow" />
+                    </a>
+
+                </li>
+            }
+
+
+            <!-- Business -->
+            @if (isBusinessUsers || isBeneficiaries || isApplications)
+            {
+                <li class="nav-item mt-2">
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse"
+                       href="#BusinessMenu"
+                       onkeydown="handleDropdownKey(event)"
+                       role="button"
+                       aria-expanded="false"
+                       aria-controls="BusinessMenu">
+                        <span style="font-size:16px;font-weight:700">Business</span>
+                        <img src="~/assets/images/down arrow.svg" height="20" alt="down_arrow" />
+                    </a>
+                    <ul class="list-unstyled collapse mt-1 ps-3" id="BusinessMenu">
+                        @if (isBusinessUsers)
+                        {
+                            <li><a href="@Url.Action("List", "BussinessUser")" onclick="showLoader()">Business Users</a></li>
+                        }
+                        @if (isApplications)
+                        {
+                            <li><a href="@Url.Action("List", "Clients")" onclick="showLoader()">Applications</a></li>
+                        }
+                    </ul>
+                </li>
+            }
+
+
+            <!-- Wallet -->
+            @if ((isWallet && isCredentialIssuer) || (isCredentialSubscriptionVerification && isCredentialVerifier))
+            {
+                <li class="nav-item mt-2">
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse"
+                       href="#WalletMenu"
+                       role="button"
+                        onkeydown="handleDropdownKey(event)"
+                       aria-expanded="false"
+                       aria-controls="WalletMenu">
+                        <span style="font-size:16px;font-weight:700">Wallet</span>
+                        <img src="~/assets/images/down arrow.svg" height="20" alt="down_arrow"/>
+                    </a>
+                    <ul class="list-unstyled collapse mt-1 ps-3" id="WalletMenu">
+                        @if (isWallet && isCredentialIssuer)
+                        {
+                            @if (roles.Contains("Credentials"))
+                            {
+                                <li><a href="@Url.Action("Index", "Wallet")" onclick="showLoader()">Credentials</a></li>
+                            }
+                            @if (roles.Contains("Revoke User Credentials"))
+                            {
+                                <li><a href="@Url.Action("Revoke", "Wallet")" onclick="showLoader()">Revoke</a></li>
+                            }
+                            <li><a href="@Url.Action("List", "WalletVerificationSubscriptionRequest")" onclick="showLoader()">Subscription Requests</a></li>
+                        }
+                        @if (isCredentialSubscriptionVerification && isCredentialVerifier && isSubscribedQR)
+                        {
+                            <li><a href="@Url.Action("List", "WalletCredentialVerification")" onclick="showLoader()">Subscribed Credentials</a></li>
+                        }
+                    </ul>
+                </li>
+            }
+
+
+            <!-- Administration -->
+            @if (isUsers || isRoles || isAdminLogReports)
+            {
+                <li class="nav-item mt-2">
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse"
+                       href="#AdminMenu"
+                       role="button"
+                        onkeydown="handleDropdownKey(event)"
+                       aria-expanded="false"
+                       aria-controls="AdminMenu">
+                        <span style="font-size:16px;font-weight:700">Administration</span>
+                        <img src="~/assets/images/down arrow.svg" height="20" alt="down_arrow"  />
+                    </a>
+                    <ul class="list-unstyled collapse mt-1 ps-3" id="AdminMenu">
+                        @if (isUsers)
+                        {
+                            <li><a href="@Url.Action("List", "Users")" onclick="showLoader()">Admin Users</a></li>
+                        }
+                        @if (isRoles)
+                        {
+                            <li><a href="@Url.Action("List", "RoleManagement")" onclick="showLoader()">Roles</a></li>
+                        }
+                        @if (isAdminLogReports)
+                        {
+                            <li><a href="@Url.Action("Reports", "AdminLogReports")" onclick="showLoader()">Activity Reports</a></li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<!-- CSS -->
+<style>
+    .mobile-menu {
+        height: 100dvh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 9999;
+        background-color: #fff;
+        font-family: 'Roboto', sans-serif;
+    }
+
+        .mobile-menu > ul {
+            height: 100%;
+        }
+
+            .mobile-menu > ul > li > a:active {
+                color: #9A6A2C;
+                text-decoration: underline;
+                text-decoration-thickness: 1.5px;
+                font-size: 14px !important;
+            }
+
+            .mobile-menu > ul > li > a {
+                font-size: 14px !important;
+            }
+
+        .mobile-menu ul li {
+            margin-bottom: 10px;
+        }
+
+        .mobile-menu a {
+            color: #000;
+            text-decoration: none;
+            display: block;
+            padding: 6px 0;
+        }
+
+        .mobile-menu .text-gold {
+            color: #a57f28;
+        }
+
+        .mobile-menu button:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+    @@media (width < 900px) {
+        .side-menu {
+            display: block !important;
+        }
+
+        #sidebar {
+            display: none !important;
+        }
+
+        #sidebarCollapse {
+            display: none !important;
+        }
+    }
+
+    .side-menu-item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+    }
+</style>
+
+<script>
+    var idpLogin = "";
+    var bulkSign = "";
+    var spoc_Email = "";//
+    var user_Email = "";//
+    var checkDelegationPrevillage = "";
+    $(document).ready(function () {
+	    
+	    idpLogin = '@IDPLogin';
+	    bulkSign = '@bulkSign';
+	    spoc_Email = '@spoc_email';
+	    user_Email = '@user_email';
+	    prePaidOrPostPaid = '@prePaidOrPostPaid';
+	    checkDelegationPrevillage = '@DelegateUser';
+    });
+    //Stop Propagation Event Listener for Layout Toggle Input.
+    document.getElementById("layout-input-label").addEventListener("click", function (e) {
+        e.stopPropagation();
+    });
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.innerWidth >= 992) {
+            const dropdownToggles = document.querySelectorAll('.navbar .dropdown-toggle');
+            dropdownToggles.forEach(toggle => {
+                toggle.addEventListener('click', function (e) {
+                    e.preventDefault();
+                });
+            });
+        }
+
+        const layout = getCookie("HeaderNavigationLayout");
+        const isVertical = (layout === "Vertical");
+
+        const logo = document.getElementById("primary-image");
+        if (logo) {
+            logo.addEventListener("click", function () {
+                window.location.href = '@targetUrl';
+        });
+
+        const menu = document.getElementById("menuToggle");
+        if (menu) {
+            menu.addEventListener("click", function () {
+                ShowSideMenu();
+        });
+    }
+    }
+
+        applyNavLayout(isVertical);
+    });
+    function handleDropdownKey(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            event.target.click();
+        }
+    }
+    function onLayoutSwitchChanged(e) {
+        e.stopPropagation();
+
+        setTimeout(() => {
+            toggleNavLayout();
+            document.querySelector(".range-selector")
+                .setAttribute("style", "width: 33% !important;");
+        }, 1000);
+    }
+
+    document.querySelectorAll(".nav-with-loader")
+        .forEach(el => {
+            el.addEventListener("click", showLoader);
+        });
+
+    //toggle Event Listener for Layout switch toggle
+    document.getElementById('toggleAnchor').addEventListener("click", toggleSwitch);
+    function toggleSwitch(event) {
+        event.stopPropagation();
+
+        const checkbox = document.getElementById("navLayoutToggle");
+
+        checkbox.checked = !checkbox.checked;
+
+        checkbox.dispatchEvent(new Event("change"));
+    }
+
+    function toggleNavLayout() {
+        const isVertical = document.getElementById('navLayoutToggle').checked;
+        const layout = isVertical ? 'Vertical' : 'Horizontal';
+        document.cookie = "HeaderNavigationLayout=" + layout + "; path=/";
+        applyNavLayout(isVertical);
+        $("#networkOverlay").show();
+        location.reload();
+    }
+
+    function customChange(ltype) {
+        document.cookie = "HeaderNavigationLayout=" + ltype + "; path=/";
+        applyNavLayout();
+    }
+
+    function applyNavLayout(isVertical) {
+        const sidebar = document.getElementsByClassName("nsidebar");
+        const mainHorizontalNav = document.getElementById("mainHorizontalNav");
+        const hlogo = document.getElementById("primary-image");
+        const profile = document.getElementById("navbarNavDropdown");
+        const hicon = document.getElementById("sidebarCollapse");
+
+        for (let i = 0; i < sidebar.length; i++) {
+            sidebar[i].style.display = isVertical ? "block" : "none";
+        }
+
+        if (mainHorizontalNav) {
+            mainHorizontalNav.style.display = isVertical ? "none" : "flex";
+            mainHorizontalNav.style.justifyContent = isVertical ? "flex-end" : "";
+            $('#sidebarCollapse').hide();
+            hlogo.style.display = isVertical ? "none" : "block";
+        }
+    }
+
+
+    function getCookie(name) {
+        const value = "; " + document.cookie;
+        const parts = value.split("; " + name + "=");
+        if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const allMenuLinks = document.querySelectorAll(".nav-link, .dropdown-item");
+
+        const currentPath = window.location.pathname;
+
+        allMenuLinks.forEach(link => {
+            if (link.tagName.toLowerCase() === "a" && link.href) {
+                const linkHref = link.href.replace(window.location.origin, '').split('?')[0];
+                if (currentPath === linkHref || currentPath.startsWith(linkHref)) {
+
+                    link.classList.add("active");
+
+                    const parentKey = link.getAttribute("data-parent");
+                    if (parentKey) {
+                        const parentNavItem = document.querySelector(`[data-section="${parentKey}"] .nav-link`);
+                        if (parentNavItem) {
+                            parentNavItem.classList.add("active");
+                        }
+                    }
+                }
+            }
+        });
+
+    });
+
+
+    function ChangeLayout(layoutType) {
+        $.ajax({
+            url: '@Url.Action("SetLayout", "Home")',
+            type: 'POST',
+            data: { Layout: layoutType },
+            success: function (response) {
+                //window.location.reload();
+                window.location.href = response.redirectUrl;
+            },
+            error: function (xhr, status, error) {
+                console.error("Error setting cookie:", error);
+
+            }
+        });
+    }
+
+    function ShowSideMenu() {
+        const sidemenu = document.querySelector(".mobile-menu");
+        if (sidemenu) {
+            const isHidden = window.getComputedStyle(sidemenu).display === "none";
+            sidemenu.style.display = isHidden ? "block" : "none";
+        }
+    }
+
+    document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(function (toggle) {
+        toggle.addEventListener('click', function (e) {
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target.classList.contains('show')) {
+                target.classList.remove('show');
+            } else {
+                document.querySelectorAll('.collapse.show').forEach(el => el.classList.remove('show'));
+                target.classList.add('show');
+            }
+        });
+    });
+    function viewStakeholder(organizationUid) {
+	    $('#organizationDiv').empty();
+
+	    var dataToSend = { organizationUid: organizationUid };
+	    $.ajax({
+		    url: '@Url.Action("GetOrganizationById", "ESealRegistration")',
+		    data: dataToSend,
+		    type: "GET",
+		    /*contentType: "json",*/
+		    error: ajaxErrorHandler,
+		    beforeSend: function () {
+			    $('#overlay').show();
+		    },
+		    complete: function () {
+			    $('#overlay').hide();
+		    },
+		    success: function (data) {
+			    if (data != null) {
+
+				    $('#organizationDiv').html(data);
+
+			    } else {
+                    Swal.fire({ icon: 'error', title: "Failed", text: "Organization details not found" });
+			    }
+		    }
+	    });
+    }
+    function SignatureTemplates() {
+	    $('#overlay').show();
+    }
+    function Template(event) {
+	    event.preventDefault();
+	    if (idpLogin === "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Login with UAEID to access this module" });
+	    } else if (bulkSign == "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "You dont have permission to access this module" });
+	    } else {
+		    window.location.href = '@Url.Action("Index", "DocumentTemplates")'
+	    }
+    }
+    function Transaction(event) {
+	    event.preventDefault();
+	    if (idpLogin == "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Login with UAEID to access this module" });
+	    } else if (bulkSign == "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "You dont have permission to access this module" });
+	    } else {
+		    window.location.href = '@Url.Action("GetBulkSigDataList", "BulkSign")'
+	    }
+    }
+    function Document(event) {
+	    event.preventDefault();
+	    if (idpLogin == "false") {
+            Swal.fire({ type: 'info', title: "Information", text: "Login with UAEID to access this module" });
+	    }
+	    else {
+		    window.location.href = '@Url.Action("Index", "Documents")'
+	    }
+    }
+    function Verification(event) {
+	    event.preventDefault();
+	    if (idpLogin == "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Login with UAEID to access this module" });
+	    }
+	    else {
+		    window.location.href = '@Url.Action("Index", "DocumentVerification")'
+	    }
+    }
+    function Subscription(event) {
+	    event.preventDefault();
+	    if (idpLogin == "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Login with UAEID to access this module" });
+	    }
+	    else {
+		    window.location.href = '@Url.Action("SubscriptionList", "Subscription")'
+	    }
+    }
+
+    function DocIssuer(event) {
+	    event.preventDefault();
+
+	    if (idpLogin == "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Login with UAEID to access this module" });
+		    return;
+	    }
+
+	    $.ajax({
+		    url: '@Url.Action("DocumentIssuerPrivilage", "DocumentIsuuer")',
+		    type: 'GET',
+		    dataType: 'json',
+		    success: function (response) {
+			    if (response.status === "Success" && response.result.organisationPrivileges.documentIssuer === true) {
+				    window.location.href = '@Url.Action("List", "DocumentIsuuer")' // Redirect if issuer is true
+			    } else {
+                    Swal.fire({ icon: 'error', title: "Access Denied", text: "You don't have permission to access this module." });
+			    }
+		    },
+		    error: ajaxErrorHandler
+	    });
+    }
+    function VerificationRequests(event) {
+	    event.preventDefault();
+	    if (idpLogin == "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Login with UAEID to access this module" });
+	    }
+	    else {
+		    window.location.href = '@Url.Action("List", "VerificationRequests")'
+	    }
+    }
+
+    function CheckSpoc(event) {
+	    event.preventDefault();
+
+	    if (spoc_Email != user_Email) {
+            Swal.fire({ icon: 'info', title: "Information", text: "Only Spoc email can access this module" });
+	    }
+	    else if (prePaidOrPostPaid == "True") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Only PrePaid Organization can access this module" });
+	    }
+	    else if (idpLogin == "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Login with UAEID to access this module" });
+	    }
+	    else {
+		    window.location.href = '@Url.Action("Index", "BuyCredits")'
+	    }
+
+    }
+
+    function CheckSpocBalance(event) {
+	    event.preventDefault();
+
+
+	    if (prePaidOrPostPaid == "True") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Only PrePaid Organization can access this module" });
+
+	    }
+	    else {
+		    window.location.href = '@Url.Action("BalanceList", "BalanceSheets")'
+	    }
+
+    }
+
+    function CheckSpocBalanceA(event) {
+        event.preventDefault();
+
+        Swal.fire({ icon:'info', text:'Only PrePaid Organizations can access this module',title:"Info"});
+    }
+
+    function checkDelegation(event) {
+	    event.preventDefault();
+
+
+	    if (idpLogin === "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Login with UAEID to access this module" });
+
+	    }
+	    else if (checkDelegationPrevillage == "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "You don't have access to this module" });
+
+	    }
+	    else {
+		    window.location.href = '@Url.Action("List", "SignatureDelegation")'
+	    }
+
+    }
+
+    function DigitalForms(event) {
+	    event.preventDefault();
+	    if (idpLogin === "false") {
+            Swal.fire({ icon: 'info', title: "Information", text: "Login with UAEID to access this module" });
+	    }
+
+	    else {
+		    window.location.href = '@Url.Action("Index", "DigitalForm")'
+	    }
+    }
+
+     function showLoader() {
+
+	    document.getElementById("navigationNetworkOverlay").style.display = "block";
+    }
+
+
+</script>

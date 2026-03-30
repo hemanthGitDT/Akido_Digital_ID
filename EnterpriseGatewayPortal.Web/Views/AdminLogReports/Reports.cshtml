@@ -1,0 +1,402 @@
+﻿@model EnterpriseGatewayPortal.Web.ViewModel.AdminLogReports.AdminLogReportViewModel
+
+@using EnterpriseGatewayPortal.Web.Enums
+@using EnterpriseGatewayPortal.Web.Models
+
+@{
+    ViewBag.Breadcrumb = new List<BreadCrumbModel>
+{
+        new BreadCrumbModel { Title = "Administration - Activity Reports", Url = "",IconKey = "activityReports"}
+    };
+}
+
+@{
+    ViewData["Title"] = "Reports";
+}
+
+@{
+    await Html.RenderPartialAsync("_AlertBox");
+}
+
+<style>
+
+    .dropdown-menu > li.active:hover > a, .dropdown-menu > li.active > a, .dropdown-menu > li:hover > a {
+        width: fit-content;
+    }
+
+    .typeahead.dropdown-menu li.active,
+    .typeahead.dropdown-menu li.active a {
+        color: black !important;
+        width:100%;
+    }
+
+    .typeahead {
+        width: 100%;
+        overflow-y: auto;
+        white-space: nowrap;
+        scrollbar-width: thin;
+    }
+
+    .custom-check-box {
+        margin-right: 5px;
+        -webkit-print-color-adjust: exact;
+        vertical-align: top;
+        background-repeat: no-repeat;
+        background-position: 50%;
+        background-size: contain;
+        position: relative !important;
+        width: 1.125rem;
+        height: 1.125rem;
+        background-color: #fff;
+        border: .125rem solid rgba(0,0,0,0.3);
+    }
+
+        .custom-check-box:hover {
+            outline: auto;
+            outline-color: #5d9ceca3;
+        }
+
+    .classshide {
+        display: none !important;
+    }
+
+
+    /* ----------- Select dropdown css -------------*/
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+        .select2-container .select2-selection--single {
+            border-radius: 8px;
+            align-items: center;
+            box-sizing: border-box;
+            justify-content: center;
+            height: 40px !important;
+            border: 1px solid #E2E8F0 !IMPORTANT;
+            color: #3E4046 !important;
+        }
+
+    .selection {
+        width: 100% !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #3E4046 !important;
+        font-size: 14px;
+        font-family: inherit;
+        padding: 5px 10px;
+    }
+
+
+    /* Remove default arrow */
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        border: none !important; /* removes default triangle */
+    }
+
+    /* Add your custom arrow */
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        background: url('@Url.Content("~/assets/images/dropDown-icon-brown.svg")');
+        background-repeat: no-repeat;
+        background-size: 16px 16px;
+        width: 19px;
+        top: 11px;
+        vertical-align: middle;
+        height: 100%;
+    }
+
+    .select2-search__field {
+        display: none !important;
+    }
+
+    .select2-container .select2-dropdown.select2-dropdown--below {
+        top: -5px !important;
+    }
+
+    .select2-container .select2-search.select2-search--dropdown {
+        padding: 0 !important;
+    }
+
+</style>
+@Html.AntiForgeryToken()
+<div class="classshide">
+    <div id='viewer'></div>
+</div>
+<span class="sub-label" style="padding-left: 41px">Activity Reports</span>
+<div class="column">
+    <div class="col-md-12 plr">
+        <div class="card-custom">
+            <div class="card-body">
+                <form id="reportForm">
+
+                    <div class="form-group col-md-12">
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label asp-for="UserName" class="col-form-label">User Name</label>
+                                <input asp-for="UserName" class="form-control" type="text" id="AdminUsernames" />
+
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label asp-for="ModuleName" class="col-form-label">Module</label>
+                                <select asp-for="ModuleName" asp-items="Html.GetEnumSelectList<ModuleName>()" class="form-control select2 mb-3">
+                                    <option value="">All</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label asp-for="StartDate" class="col-form-label">Start Date</label>
+                                <input class="form-control datepicker" asp-for="StartDate" type="text">
+                                <span id="start-date-span-id"  class="text-danger">Start Date is Required</span>
+                            </div>
+
+                            <div class="form-group col-md-6">
+                                <label asp-for="EndDate" class="col-form-label">End Date</label>
+                                <input class="form-control datepicker" asp-for="EndDate" type="text">
+                                <span id="end-date-span-id" class="text-danger">End Date is Required</span>
+                            </div>
+
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label asp-for="PerPage" class="col-form-label">Show Records (Per Page)</label>
+                                <select asp-for="PerPage" class="form-control select2 mb-3">
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                </select>
+                                <span id="per-page-span-id" class="text-danger">Per Page is Required</span>
+                            </div>
+                        </div>
+                        <div style="padding-right: 10px">
+                            <div style="float: left;margin-top: 5px;padding-left: 22px;">
+                                <b>NOTE: </b>(*) Mark fields are mandatory.
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="button" id="applyReportBtn" class="btn btn-primary uaeid-primary">
+                                    Apply
+                                </button>&nbsp;&nbsp;
+                                <button type="button" class="btn btn-other" onclick="resetFields()">Clear</button>
+
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div id="reportsContainer"></div>
+</div>
+
+
+<link href="~/assets/css/jquery-ui.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+<script src="~/assets/js/bootstrap3-typeahead.min.js" asp-append-version="true"></script>
+@section Scripts {
+    <script src="~/assets/js/jquery-ui.js"></script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+<script>
+        $(document).ready(function () {
+
+            $('#networkOverlay').hide();
+            document.getElementById("navigationNetworkOverlay").style.display = "none";
+
+            $("#Administration > a")
+                .attr("aria-expanded", "true")
+                .addClass("active");
+
+            $("#Administration")
+                .addClass("submenu-active show");
+
+            $("#Administration .submenu")
+                .addClass("show");
+
+            $('#Reports').addClass('active');
+            $('#start-date-span-id').hide();
+            $('#end-date-span-id').hide();
+            $('#per-page-span-id').hide();
+
+            $('.select2').select2();
+            if ($('#sidebar ul li.dropdown.active')) {
+                $('#sidebar ul li.dropdown.active ul').addClass('show');
+                $('#adminLogReportMenuItem').addClass('active');
+                $('#sidebar ul li.dropdown.active a.nav-link.drop-logo').attr('aria-expanded', 'true');
+            }
+
+            var today = new Date();
+
+            $("#StartDate").datepicker({
+                dateFormat: "yy-mm-dd",
+                defaultDate: "+1w",
+                changeMonth: true,
+                numberOfMonths: 1,
+                maxDate: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+                onClose: function (selectedDate) {
+                    $("#EndDate").datepicker("option", "minDate", selectedDate);
+                }
+            });
+
+            $("#EndDate").datepicker({
+                dateFormat: "yy-mm-dd",
+                defaultDate: "+1w",
+                changeMonth: true,
+                numberOfMonths: 1,
+                maxDate: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+                onClose: function (selectedDate) {
+                    $("#StartDate").datepicker("option", "maxDate", selectedDate);
+                }
+            });
+        });
+
+        function resetFields() {
+            $('select').val('');
+            $("input:text").val("");
+            $("input:checkbox").prop('checked', false);
+            $('#PerPage option:first').prop('selected', true);
+        }
+
+        $("#AdminUsernames").typeahead({
+            minLength: 2,
+            items: 5,
+            source: function (request, response) {
+                let type = $('#AdminUsernames').val();
+                if (type == "")
+                    return;
+
+                $.ajax({
+                    url: '@Url.Action("GetAdminLogNames", "AdminLogReports")',
+                    data: {
+                        "searchUser": request
+                    },
+                    type: "GET",
+                    contentType: "json",
+                    error: ajaxErrorHandler,
+                    success: function (data) {
+                        items = [];
+                        map = {};
+                        $.each(data, function (i, item) {
+                            var id = i;
+                            var name = item;
+                            map[name] = {
+                                id: id,
+                                name: name
+                            };
+                            items.push(name);
+                        });
+                        response(items);
+                    }
+                });
+            },
+            updater: function (item) {
+                return item;
+            }
+        });
+
+        $("#applyReportBtn").click(function () {
+
+            let userName = $("#AdminUsernames").val();
+
+            if (userName.includes("(")) {
+                userName = userName.split("(")[0];
+            }
+
+            userName = userName.replace(/[^a-zA-Z0-9._@@ -]/g, '').trim();
+            const StartDate = $("#StartDate").val();
+            const EndDate = $("#EndDate").val();
+            const PerPage = $("#PerPage").val();
+            if(StartDate=="") $('#start-date-span-id').show();
+            else $('#start-date-span-id').hide();
+
+            if(EndDate=="") $('#end-date-span-id').show();
+            else $('#end-date-span-id').hide();
+
+            if(PerPage=="") $('#per-page-span-id').show();
+            else $('#per-page-span-id').hide();
+
+            if(StartDate=="" || EndDate=="" || PerPage=="")
+            {
+                return;
+            }
+
+            let formData = {
+                UserName: userName,
+                ModuleName: $("#ModuleName").val(),
+                StartDate: $("#StartDate").val(),
+                EndDate: $("#EndDate").val(),
+                PerPage: $("#PerPage").val()
+            };
+
+            $.ajax({
+                url: '@Url.Action("ReportsByPage", "AdminLogReports")',
+                type: 'POST',
+                headers:{
+                            'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                data: formData,
+                success: function (html) {
+
+                    $("#reportsContainer").html(html);
+
+                },
+                error: function (err) {
+
+                    console.error(err);
+                    alert("Failed to load reports");
+
+                }
+            });
+
+        });
+
+        $(document).on("click", ".pagination-link", function (e) {
+
+            e.preventDefault();
+
+            let page = $(this).data("page");
+
+            let userName = $("#AdminUsernames").val();
+
+            if (userName.includes("(")) {
+                userName = userName.split("(")[0];
+            }
+
+            userName = userName.replace(/[^a-zA-Z0-9._@@ -]/g, '').trim();
+
+            let formData = {
+                UserName: userName,
+                ModuleName: $("#ModuleName").val(),
+                StartDate: $("#StartDate").val(),
+                EndDate: $("#EndDate").val(),
+                PerPage: $("#PerPage").val(),
+                Page: page - 1
+            };
+
+            $.ajax({
+                url: '@Url.Action("ReportsByPage", "AdminLogReports")',
+                type: 'POST',
+                headers:{
+                            'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                data: formData,
+                success: function (html) {
+                    $("#reportsContainer").html(html);
+                },
+                error: function (err) {
+                    console.error(err);
+                }
+            });
+
+        });
+
+</script>
+    <style>
+        #note {
+            padding-right: 10px;
+            display: flex;
+            justify-content: flex-end;
+            padding-bottom: 15px;
+        }
+    </style>
+}
